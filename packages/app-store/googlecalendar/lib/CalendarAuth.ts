@@ -22,6 +22,7 @@ import { OAuthManager } from "../../_utils/oauth/OAuthManager";
 import { oAuthManagerHelper } from "../../_utils/oauth/oAuthManagerHelper";
 import { OAuth2UniversalSchema } from "../../_utils/oauth/universalSchema";
 import { metadata } from "../_metadata";
+import { getAimImpersonationClient } from "./aimImpersonation";
 import { getGoogleAppKeys } from "./getGoogleAppKeys";
 
 type DelegatedTo = NonNullable<CredentialForCalendarServiceWithEmail["delegatedTo"]>;
@@ -284,6 +285,16 @@ export class CalendarAuth {
    */
   public async getClient(): Promise<calendar_v3.Calendar> {
     log.debug("Getting authed calendar client");
+
+    // AIM: a copy of the shared gator@ token, owned by an @annuitygator.com user, is authenticated
+    // with the domain-wide delegation service account as that user, so cal sees the user's own
+    // calendar list. Returns null (keep the OAuth path below) when not configured, not a shared
+    // copy, or when impersonation fails. See aimImpersonation.ts.
+    const aimClient = await getAimImpersonationClient(this.credential);
+    if (aimClient) {
+      return new calendar_v3.Calendar({ auth: aimClient });
+    }
+
     let googleAuthClient;
     const authStrategy = this.getAuthStrategy();
 
