@@ -1137,7 +1137,7 @@ describe("listCalendars", () => {
     expect(calendars[0].externalId).toBe("user@example.com");
   });
 
-  test("AIM: shows only the user's own calendar and the account primary, never other people's", async () => {
+  test("AIM: an account the user connected themselves lists all its calendars except system ones", async () => {
     const calendarService = BuildCalendarService(mockCredential);
     setFullMockOAuthManagerRequest();
 
@@ -1182,9 +1182,10 @@ describe("listCalendars", () => {
 
     const calendars = await calendarService.listCalendars();
 
-    // AIM (aimOwnCalendarsOnly): secondary and shared calendars are hidden; system ones too.
+    // AIM (aimOwnCalendarsOnly): the user's own account keeps secondary and subscribed calendars
+    // so they can be checked for conflicts; Google system calendars are still dropped.
     const calendarIds = calendars.map((cal) => cal.externalId);
-    expect(calendarIds).toEqual(["user@example.com"]);
+    expect(calendarIds).toEqual(["user@example.com", "work@example.com", "shared@example.com"]);
   });
 
   test("AIM: on the shared ops account, lists only the user's own calendar, fetched by id", async () => {
@@ -1211,7 +1212,7 @@ describe("listCalendars", () => {
     expect(calendars[0].readOnly).toBe(false);
   });
 
-  test("AIM: a personal account the user connected keeps its primary calendar only", async () => {
+  test("AIM: a personal account the user connected keeps its subscribed calendars", async () => {
     const calendarService = BuildCalendarService(mockCredential);
     setFullMockOAuthManagerRequest();
 
@@ -1226,7 +1227,7 @@ describe("listCalendars", () => {
 
     const calendars = await calendarService.listCalendars();
 
-    expect(calendars.map((cal) => cal.externalId)).toEqual(["someone.personal@gmail.com"]);
+    expect(calendars.map((cal) => cal.externalId)).toEqual(["someone.personal@gmail.com", "coworker@annuitygator.com"]);
   });
 
   test("should return empty array when all calendars are system calendars", async () => {
