@@ -51,6 +51,8 @@ import type { WrappedBookerProps } from "../types";
 import { AvailableTimeSlots } from "./AvailableTimeSlots";
 import { BookEventForm } from "./BookEventForm";
 import { BookFormAsModal } from "./BookEventForm/BookFormAsModal";
+import { AimLogo } from "@components/aim/AimLogo";
+
 import { BookingHeader } from "./BookingHeader";
 import { DatePicker } from "./DatePicker";
 import { DryRunMessage } from "./DryRunMessage";
@@ -63,6 +65,17 @@ import { TimezoneModal } from "./TimezoneModal";
 import { TwoDayPicker } from "./TwoDayPicker";
 import { NotFound } from "./Unavailable";
 import { VerifyCodeDialog } from "./VerifyCodeDialog";
+
+/**
+ * AIM: Annuity Gator logo above the booking page header, like OnceHub's booking pages (cal sandbox
+ * finding, Linda, Dec 8: "the booking pages are kind of plain"). Hidden in embeds, where the host
+ * page carries its own branding. AimLogo switches between the dark and light ink with the theme.
+ */
+const AimBookingLogo = () => (
+  <div className="mb-6" data-testid="booking-brand-logo">
+    <AimLogo className="h-8 w-auto" />
+  </div>
+);
 
 const BookerComponent = ({
   username,
@@ -520,6 +533,7 @@ const BookerComponent = ({
           )}
           data-testid="booker-container">
           <div className="mb-6">
+            {!isEmbed && <AimBookingLogo />}
             <BookingHeader
               event={event.data}
               hideTimezone
@@ -581,6 +595,12 @@ const BookerComponent = ({
                 ? "max-w-[calc(var(--booker-main-width)+var(--booker-timeslots-width))]"
                 : "max-w-(--booker-main-width)"
             )}>
+            {!isEmbed && (
+              // The form step's header is inset by px-6 (see BookingHeader); keep the logo aligned with it.
+              <div className={classNames(bookerState === "booking" && "px-6")}>
+                <AimBookingLogo />
+              </div>
+            )}
             <BookingHeader
               event={event.data}
               onOpenTimezoneModal={() => setIsTimezoneModalOpen(true)}

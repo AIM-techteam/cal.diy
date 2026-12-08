@@ -52,9 +52,11 @@ export const TIMEZONE_MAP: Record<string, TimezoneEntry> = {
     country: "United States",
     region: "Mountain Time (Denver, Salt Lake City)",
   },
+  // "Arizona", like OnceHub: "Mountain Time - no DST (Phoenix)" confused advisors in Arizona
+  // (cal sandbox finding, Linda, Dec 8). Matches the short label "Arizona Time" below.
   "America/Phoenix": {
     country: "United States",
-    region: "Mountain Time - no DST (Phoenix)",
+    region: "Arizona",
   },
   "America/Los_Angeles": {
     country: "United States",
