@@ -773,10 +773,15 @@ class GoogleCalendarService implements Calendar {
    * picked the ops account's own calendar as the booking destination. The user's real
    * calendar is not in that list at all: it is reached by ACL, by its id (= the user's email).
    *
-   * Kept: the calendar whose id is the user's own email, and the primary calendar of the
-   * connected account unless that account is the shared ops one (a user who connects their
-   * personal Gmail still sees that Gmail calendar). On the shared account the user's own
-   * calendar is fetched by id and shown as the primary one. Anything else is hidden.
+   * On the shared ops account only the user's own calendar is shown, fetched by id and marked
+   * primary. Anything else in that account's list is hidden.
+   *
+   * A Google account the user connected themselves (their own Annuity Gator, AIM or personal
+   * mailbox) is listed whole, minus Google system calendars, as upstream does. Until 2026-12-08
+   * those were cut to the primary calendar too, which hid the coworker and team calendars ops
+   * staff subscribe to in their own Google account and want to check for conflicts (Cynthia,
+   * Dec 8). Those calendars are already visible to the user in Google itself, so listing them in
+   * the user's own settings exposes nothing new.
    */
   private async aimOwnCalendarsOnly(
     calendar: calendar_v3.Calendar,
@@ -786,14 +791,11 @@ class GoogleCalendarService implements Calendar {
     const sharedAccount = (process.env.AIM_SHARED_GOOGLE_ACCOUNT || "gator@annuitygator.com").toLowerCase();
     const primaryId = (items.find((cal) => cal.primary)?.id ?? "").toLowerCase();
     const isSharedAccount = primaryId === sharedAccount;
+    if (!isSharedAccount) return items;
 
-    const kept = items.filter((cal) => {
-      const id = (cal.id ?? "").toLowerCase();
-      if (ownEmail && id === ownEmail) return true;
-      return Boolean(cal.primary) && !isSharedAccount;
-    });
+    const kept = items.filter((cal) => Boolean(ownEmail) && (cal.id ?? "").toLowerCase() === ownEmail);
 
-    if (isSharedAccount && ownEmail && !kept.some((cal) => (cal.id ?? "").toLowerCase() === ownEmail)) {
+    if (ownEmail && kept.length === 0) {
       try {
         const own = await calendar.calendars.get({ calendarId: ownEmail });
         kept.push({ id: own.data.id ?? ownEmail, summary: own.data.summary ?? ownEmail, primary: true, accessRole: "writer" });
