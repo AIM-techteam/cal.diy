@@ -1,12 +1,19 @@
 ---
 items:
-  - zoom1.jpg
-  - zoom2.png
-  - zoom3.png
-  - zoom4.png
-  - zoom5.jpg
-  - zoom6.png
-  - zoom7.png
+  - aim-1-connect.png
+  - aim-2-zoom-link.png
+  - aim-3-in-sync.png
+  - aim-4-privacy.png
 ---
 
-Zoom is a secure and reliable video platform that supports all of your online communication needs. It can provide everything from one on one meetings, chat, phone, webinars, and large-scale online events. Available with both desktop, web, and mobile versions.
+{DESCRIPTION}
+
+**What the app does**
+
+- Creates a Zoom meeting in your own Zoom account when a consultation is booked with you.
+- Moves the same meeting when the booking is rescheduled, and deletes it when the booking is canceled.
+- Reads your Zoom meeting settings so new meetings follow your defaults.
+
+It does not access recordings, chat, contacts or any other Zoom data. Your Zoom tokens stay on our servers.
+
+**Help:** [Zoom integration guide](https://cal.annuitygator.com/legal/zoom) · [Privacy Policy](https://cal.annuitygator.com/legal/privacy) · [support@annuitygator.com](mailto:support@annuitygator.com)
