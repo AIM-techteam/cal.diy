@@ -3,18 +3,21 @@ import type { AppMeta } from "@calcom/types/App";
 export const metadata = {
   linkType: "dynamic",
   name: "Zoom Video",
+  // AIM: listing text, publisher and contact are Annuity Gator's, not upstream Cal.com's.
+  // The Zoom Marketplace reviewer opens /apps/zoom, and it must match our Zoom app listing
+  // (support URL, docs URL) instead of pointing advisors at help@cal.com.
   description:
-    "Zoom is a secure and reliable video platform that supports all of your online communication needs. It can provide everything from one on one meetings, chat, phone, webinars, and large-scale online events. Available with both desktop, web, and mobile versions.",
+    "Connect your own Zoom account so every consultation booked with you gets a Zoom meeting automatically. Reschedules move the meeting and cancellations delete it. Remove the app at any time.",
   type: "zoom_video",
   categories: ["conferencing"],
   variant: "conferencing",
   logo: "icon.svg",
-  publisher: "Cal.diy",
-  url: "https://zoom.us/",
+  publisher: "Annuity Gator",
+  url: "https://cal.annuitygator.com/legal/zoom",
   category: "conferencing",
   slug: "zoom",
   title: "Zoom Video",
-  email: "help@cal.com",
+  email: "support@annuitygator.com",
   appData: {
     location: {
       default: false,
