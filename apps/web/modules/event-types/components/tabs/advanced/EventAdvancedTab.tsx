@@ -194,7 +194,7 @@ const destinationCalendarComponents = {
                     onChange={onChange}
                     hidePlaceholder
                     hideAdvancedText
-                    // AIM: only the host's own Annuity Gator calendar (aimDestinationChoices).
+                    // AIM: every writable calendar, own Annuity Gator calendar first and listed once (aimDestinationChoices).
                     calendarsQueryData={
                       calendarsQuery.data && {
                         ...calendarsQuery.data,
