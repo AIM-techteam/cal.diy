@@ -108,8 +108,8 @@ describe("setDestinationCalendarHandler", () => {
     const organizerEmail = "organizer@example.com";
     const organizerId = 101;
 
-    // Create mock user. AIM: a user whose own Google calendar is connected may only pick that
-    // one (see the AIM tests below), so this upstream case runs as a user without one.
+    // Create mock user. AIM: runs as a user without an own Annuity Gator calendar, so the
+    // AIM-specific handling (see the AIM tests below) stays out of this upstream case.
     const mockUser = createMockUser({
       id: organizerId,
       email: "staff@example.com",
@@ -225,7 +225,7 @@ describe("setDestinationCalendarHandler", () => {
     );
   });
 
-  describe("AIM: own Annuity Gator calendar only", () => {
+  describe("AIM: any writable calendar, own Annuity Gator calendar saved from its own account", () => {
     const me = "advisor@annuitygator.com";
     const connected = {
       connectedCalendars: [
@@ -240,6 +240,13 @@ describe("setDestinationCalendarHandler", () => {
           primary: { integration: "google_calendar", externalId: me },
           calendars: [
             { externalId: me, integration: "google_calendar", readOnly: false, primary: true, email: me, credentialId: 1 },
+            { externalId: "reader-only@gmail.com", integration: "google_calendar", readOnly: true, primary: null, email: me, credentialId: 1 },
+          ],
+        },
+        {
+          primary: { integration: "apple_calendar", externalId: "https://caldav.icloud.com/x/" },
+          calendars: [
+            { externalId: "https://caldav.icloud.com/x/", integration: "apple_calendar", readOnly: false, primary: true, email: "me@icloud.com", credentialId: 3 },
           ],
         },
       ],
@@ -252,13 +259,36 @@ describe("setDestinationCalendarHandler", () => {
       vi.mocked(DestinationCalendarRepository.upsert).mockResolvedValue({});
     });
 
-    it("rejects any other calendar", async () => {
+    it("saves another writable calendar (iCloud) with its own credential", async () => {
+      await setDestinationCalendarHandler({
+        ctx: { user: createMockUser({ id: 7, email: me }) },
+        input: { integration: "apple_calendar", externalId: "https://caldav.icloud.com/x/" },
+      });
+      expect(DestinationCalendarRepository.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: 7 },
+          update: expect.objectContaining({ externalId: "https://caldav.icloud.com/x/", credentialId: 3 }),
+        })
+      );
+    });
+
+    it("saves a personal Gmail calendar", async () => {
+      await setDestinationCalendarHandler({
+        ctx: { user: createMockUser({ id: 7, email: me }) },
+        input: { integration: "google_calendar", externalId: "personal@gmail.com" },
+      });
+      expect(DestinationCalendarRepository.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ update: expect.objectContaining({ externalId: "personal@gmail.com", credentialId: 2 }) })
+      );
+    });
+
+    it("refuses a read-only calendar", async () => {
       await expect(
         setDestinationCalendarHandler({
           ctx: { user: createMockUser({ id: 7, email: me }) },
-          input: { integration: "google_calendar", externalId: "personal@gmail.com" },
+          input: { integration: "google_calendar", externalId: "reader-only@gmail.com" },
         })
-      ).rejects.toThrow("Bookings can only be added to your Annuity Gator calendar.");
+      ).rejects.toThrow("Could not find calendar reader-only@gmail.com");
       expect(DestinationCalendarRepository.upsert).not.toHaveBeenCalled();
     });
 

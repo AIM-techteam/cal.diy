@@ -70,20 +70,17 @@ export const setDestinationCalendarHandler = async ({ ctx, input }: SetDestinati
 
   const allCals = connectedCalendars.map((cal) => cal.calendars ?? []).flat();
 
-  // AIM: a user who has their own Annuity Gator Google calendar connected can only send bookings
-  // there, for the user default and for each event type (see aimDestinationChoices). The UI
-  // only offers that calendar; this stops any other client from setting something else.
+  // AIM: any writable calendar of any connected account may receive bookings (Dec 9, Erandi:
+  // advisors want them in iCloud, a personal Gmail or Follow Up Boss; see aimDestinationChoices).
+  // Read-only and free/busy-only calendars are refused by the `readOnly === false` matcher below
+  // ("Could not find calendar"). The one AIM rule left: the user's own Annuity Gator calendar is
+  // saved with the credential of the account it belongs to, never with an account it is merely
+  // shared with (that copy is what showed up as "Cynthia -personal-" on Dec 7).
   const ownGroupIndex = aimOwnCalendarGroupIndex(connectedCalendars, user.email);
-  if (ownGroupIndex >= 0 && !isAimOwnCalendar({ integration, externalId }, user.email)) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Bookings can only be added to your Annuity Gator calendar.",
-    });
-  }
+  const isOwnCalendar = ownGroupIndex >= 0 && isAimOwnCalendar({ integration, externalId }, user.email);
 
   const firstConnectedCalendar = getFirstConnectedCalendar({
-    // AIM: take the calendar from the account it belongs to, not from an account it is shared with.
-    connectedCalendars: ownGroupIndex >= 0 ? [connectedCalendars[ownGroupIndex]] : connectedCalendars,
+    connectedCalendars: isOwnCalendar ? [connectedCalendars[ownGroupIndex]] : connectedCalendars,
     matcher: (cal) =>
       cal.externalId === externalId && cal.integration === integration && cal.readOnly === false,
   });

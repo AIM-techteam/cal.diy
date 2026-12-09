@@ -15,7 +15,7 @@ const CreateEventsOnCalendarSelect = (props: ICreateEventsOnCalendarSelectProps)
   const mutation = trpc.viewer.calendars.setDestinationCalendar.useMutation();
   const connectedCalendarsQuery = trpc.viewer.calendars.connectedCalendars.useQuery();
   const { data: me } = useMeQuery();
-  // AIM: only the user's own Annuity Gator calendar can receive bookings (aimDestinationChoices).
+  // AIM: every writable calendar, own Annuity Gator calendar first and listed once (aimDestinationChoices).
   const calendarsQueryData = connectedCalendarsQuery.data && {
     ...connectedCalendarsQuery.data,
     connectedCalendars: aimRestrictDestinationChoices(connectedCalendarsQuery.data.connectedCalendars, me?.email),
