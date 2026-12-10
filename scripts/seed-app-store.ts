@@ -35,7 +35,13 @@ export const AIM_ENABLED_APP_SLUGS: ReadonlySet<string> = new Set([
   "apple-calendar", // Apple Calendar (CalDAV with an app-specific password)
   "google-calendar", // Google Calendar
   "google-meet", // Google Meet, the default conferencing for advisor event types
-  "ics-feed", // shown as "Outlook (ICS link)" (fork PR #19); replaces the Exchange/Office 365 apps
+  "ics-feed", // shown as "Outlook (ICS link)" (fork PR #19): read-only, conflicts only
+  // Outlook Calendar (Microsoft Graph). Added 2026-12-10: Outlook/Apple advisors want bookings
+  // written straight into their own calendar ("Add events to"), and an ICS link can only be read.
+  // Enabled only when MS_GRAPH_CLIENT_ID/SECRET are set (Entra app "Annuity Gator Calendar",
+  // multi-tenant + personal accounts). The same keys also create `msteams`, which stays off
+  // because it is not listed here; Outlook *login* stays off too (needs OUTLOOK_LOGIN_ENABLED).
+  "office365-calendar",
   "zoom", // Zoom Video
 ]);
 

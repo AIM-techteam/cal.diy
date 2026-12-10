@@ -16,8 +16,8 @@ type AppCategoryEntry = {
 };
 
 /**
- * AIM: advisors only get the 5 allowlisted apps (scripts/seed-app-store.ts AIM_ENABLED_APP_SLUGS:
- * Apple Calendar, Google Calendar, Google Meet, Outlook ICS, Zoom), which live in these two
+ * AIM: advisors only get the allowlisted apps (scripts/seed-app-store.ts AIM_ENABLED_APP_SLUGS:
+ * Apple Calendar, Google Calendar, Google Meet, Outlook ICS, Outlook Calendar, Zoom), which live in these two
  * categories. The other tabs (CRM, Analytics, Payment...) were empty pages whose "Connect ...
  * apps" button led nowhere (Cynthia, sandbox Dec 7), so they are not offered.
  */
