@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-The internal side of cal.annuitygator.com, Annuity Gator's self-hosted scheduling (a fork of cal.diy). Prospects book appointments with an advisor from the funnels; advisors use these screens to keep their availability and connections right. Success: an advisor connects calendar and Zoom on first login without asking for help, and never meets options that do not apply to them (plans, teams, pricing).
+The internal side of book.annuitygator.com, Annuity Gator's self-hosted scheduling (a fork of cal.diy). Prospects book appointments with an advisor from the funnels; advisors use these screens to keep their availability and connections right. Success: an advisor connects calendar and Zoom on first login without asking for help, and never meets options that do not apply to them (plans, teams, pricing).
 
 ## Positioning
 

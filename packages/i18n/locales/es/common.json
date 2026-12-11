@@ -4635,7 +4635,7 @@
   "paypal_step_7": "Deberías estar todo configurado después de esto.",
   "dashboard": "panel de control",
   "paypal_webhook_reminder": "Nuestra integración crea un webhook específico en tu cuenta de PayPal que usamos para reportar transacciones a nuestro sistema. Si eliminas este webhook, no podremos reportar y deberías desinstalar y volver a instalar la aplicación para que funcione correctamente. Desinstalar la aplicación no eliminará tu configuración actual de precio/moneda del tipo de evento, pero no podrás recibir reservas.",
-  "aim_login_rail_heading": "Te damos la bienvenida a tu calendario de Annuity Gator.",
+  "aim_login_rail_heading": "Te damos la bienvenida al Annuity Gator Booking System.",
   "aim_login_rail_lede": "Define tu disponibilidad, conecta tus calendarios y mantén todas tus citas en un solo lugar.",
   "aim_login_subtitle": "Administra tus citas y tu disponibilidad.",
   "aim_login_hint": "Usa tu correo de Annuity Gator para iniciar sesión.",

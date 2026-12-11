@@ -316,7 +316,7 @@ organization". AIM staff (ops admins on `@advisorinternetmarketing.com`) could n
 (`GOOGLE_SSO_*` in LDS prod, Infisical prod `AIM_GOOGLE_SSO_CLIENT_ID` /
 `AIM_GOOGLE_SSO_CLIENT_SECRET`, GCP project 632584028916). Rule: one shared login client for
 every sign-in that needs both domains; never create another one. Its authorized redirect
-URIs include `https://cal.annuitygator.com/api/auth/callback/google-aim`.
+URIs include `https://book.annuitygator.com/api/auth/callback/google-aim`.
 
 **Behavior:**
 - Login scopes only (`userinfo.email`, `userinfo.profile`). It never installs Google
@@ -384,7 +384,7 @@ what makes the AIM instance different from a vanilla cal.diy installation.
 ### What this fork is
 
 This is **AIM's (Advisor Internet Marketing) fork** of cal.diy, deployed at
-**https://cal.annuitygator.com** for 85 financial advisors. The ops repo lives at
+**https://book.annuitygator.com** for 85 financial advisors. The ops repo lives at
 `https://github.com/advisorinternetmarketing/cal-aim` (parent directory when cloned).
 
 ### Git remotes
@@ -396,7 +396,7 @@ This is **AIM's (Advisor Internet Marketing) fork** of cal.diy, deployed at
 
 | Item | Value |
 |---|---|
-| URL | https://cal.annuitygator.com |
+| URL | https://book.annuitygator.com |
 | Server | DigitalOcean droplet 159.203.143.99, `/opt/cal-aim/cal.diy` |
 | Database | DigitalOcean Managed PostgreSQL (external, sslmode=require) |
 | Container | Docker image built from `Dockerfile` in this repo root |
@@ -441,7 +441,7 @@ current slot on reschedule only in `AvailableTimes`, so every advisor's
 3. SSH to `root@159.203.143.99` → `/opt/cal-aim` → inside `cal.diy/`, run
    `git pull origin main`
 4. `docker compose build cal && docker compose up -d cal`
-5. Verify: `curl -s https://cal.annuitygator.com/api/health`
+5. Verify: `curl -s https://book.annuitygator.com/api/health`
 
 Full guide: `../docs/howto-deploy-ui-changes.md`
 

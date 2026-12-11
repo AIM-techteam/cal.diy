@@ -13,7 +13,7 @@ export const metadata = {
   variant: "conferencing",
   logo: "icon.svg",
   publisher: "Annuity Gator",
-  url: "https://cal.annuitygator.com/legal/zoom",
+  url: "https://book.annuitygator.com/legal/zoom",
   category: "conferencing",
   slug: "zoom",
   title: "Zoom Video",

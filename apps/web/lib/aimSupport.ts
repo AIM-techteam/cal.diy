@@ -1,7 +1,7 @@
 /**
  * AIM: the one place that says who advisors contact for help inside the logged-in app.
  *
- * Advisors at cal.annuitygator.com did not know who to ask for help, and upstream's Help/Roadmap
+ * Advisors at book.annuitygator.com did not know who to ask for help, and upstream's Help/Roadmap
  * links pointed at cal.com's own support (Dec 3 request from the Annuity Gator ops team). Every
  * support surface in the shell (sidebar, mobile "More", user dropdown, command bar) reads from
  * this constant, so changing the contact is a one-line edit.

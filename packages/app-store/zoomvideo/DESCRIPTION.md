@@ -16,4 +16,4 @@ items:
 
 It does not access recordings, chat, contacts or any other Zoom data. Your Zoom tokens stay on our servers.
 
-**Help:** [Zoom integration guide](https://cal.annuitygator.com/legal/zoom) · [Privacy Policy](https://cal.annuitygator.com/legal/privacy) · [support@annuitygator.com](mailto:support@annuitygator.com)
+**Help:** [Zoom integration guide](https://book.annuitygator.com/legal/zoom) · [Privacy Policy](https://book.annuitygator.com/legal/privacy) · [support@annuitygator.com](mailto:support@annuitygator.com)
