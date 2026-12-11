@@ -14,14 +14,20 @@ import { WEBAPP_URL, WEBAPP_URL_FOR_OAUTH } from "@calcom/lib/constants";
  * cloudflare/cal-guard), and callback.ts exchanges the code with this same URI, which is what
  * Zoom requires (the redirect_uri of the token request must equal the one of the authorize request).
  *
- * The old origin is assembled from parts on purpose. scripts/start.sh rewrites every literal
- * occurrence of the build-time site URL inside the built files to the runtime one, so the old
- * origin written as one string would be turned into the new one in an image built for the old host.
+ * About scripts/start.sh: it rewrites every literal occurrence of the build-time site URL inside
+ * the built files to the runtime one. The two origins below end up as plain literals in the
+ * bundle (verified in image aim-a7d07a8900: the minifier folds any attempt to assemble them), so
+ * this only holds because images are now built FOR book.annuitygator.com:
+ * - built for book, run as book (production): nothing is rewritten, Zoom gets the old host. Correct.
+ * - built for book, run as cal (a rollback of .env): "book" is rewritten to "cal" in both the
+ *   site URL and AIM_SITE_URL, they still match, Zoom gets the old host. Correct.
+ * - built for cal, run as book: the old origin WOULD be rewritten to the new one and Zoom
+ *   connect would fail. Do not build this code with the old host as NEXT_PUBLIC_WEBAPP_URL.
  *
  * Remove this (go back to WEBAPP_URL_FOR_OAUTH) once the Zoom app lists the new host's callback.
  */
 const AIM_SITE_URL = "https://book.annuitygator.com";
-const AIM_ZOOM_REGISTERED_ORIGIN = ["https://cal", "annuitygator", "com"].join(".");
+const AIM_ZOOM_REGISTERED_ORIGIN = "https://cal.annuitygator.com";
 
 export function aimZoomRedirectUri(): string {
   const origin = WEBAPP_URL === AIM_SITE_URL ? AIM_ZOOM_REGISTERED_ORIGIN : WEBAPP_URL_FOR_OAUTH;
