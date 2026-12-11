@@ -1,6 +1,6 @@
 ---
 name: Annuity Gator Advisor App
-description: The advisor-facing side of cal.annuitygator.com, wearing the Annuity Evaluation 4.0 funnel brand.
+description: The advisor-facing side of book.annuitygator.com, wearing the Annuity Evaluation 4.0 funnel brand.
 colors:
   brand-green: "#2b7a24"
   brand-green-deep: "#22631c"

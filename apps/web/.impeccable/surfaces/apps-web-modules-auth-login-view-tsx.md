@@ -5,7 +5,7 @@ primary_target: "apps/web/modules/auth/login-view.tsx"
 related_targets: ["apps/web/modules/shell/SideBar.tsx","apps/web/modules/onboarding/personal/calendar"]
 ---
 
-Scope: advisor-facing app of cal.annuitygator.com — login (/auth/login), auth error, onboarding calendar step, app shell (sidebar, top nav, primary buttons). Mode: Operate. Public booking pages out of scope.
+Scope: advisor-facing app of book.annuitygator.com — login (/auth/login), auth error, onboarding calendar step, app shell (sidebar, top nav, primary buttons). Mode: Operate. Public booking pages out of scope.
 
 Audience and job: Annuity Gator advisors, rare short visits; first login must end with calendar and Zoom connected, unaided. AIM admins sign in with password.
 

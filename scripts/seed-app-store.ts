@@ -14,7 +14,7 @@ import { AppCategories } from "@calcom/prisma/enums";
 dotEnv.config({ path: path.resolve(__dirname, "../.env") });
 dotEnv.config({ path: path.resolve(__dirname, "../.env.appStore") });
 
-// AIM: the ONLY apps advisors can see or install on cal.annuitygator.com (team decision,
+// AIM: the ONLY apps advisors can see or install on book.annuitygator.com (team decision,
 // 2026-12-03). Keyed by App.slug (the `/apps/[slug]` id, also Credential.appId). Every other app
 // is written with enabled = false, which hides it from the App Store, the installed-apps pages,
 // onboarding and the event-type Apps/location lists (all of them read App.enabled), and

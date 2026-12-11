@@ -113,7 +113,7 @@ async function getHandler(_req: NextRequest, { params }: { params: Promise<Param
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Annuity Gator//cal.annuitygator.com//EN",
+    "PRODID:-//Annuity Gator//book.annuitygator.com//EN",
     "CALSCALE:GREGORIAN",
     `METHOD:${cancelled ? "CANCEL" : "PUBLISH"}`,
     "BEGIN:VEVENT",

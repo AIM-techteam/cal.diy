@@ -2,7 +2,7 @@
  * AIM: per-user service-account impersonation for the shared Google credential.
  *
  * WHAT
- * Every advisor on cal.annuitygator.com got a copy of ONE Google credential, the OAuth token of
+ * Every advisor on book.annuitygator.com got a copy of ONE Google credential, the OAuth token of
  * gator@annuitygator.com ("Option C" in the cal-aim repo). That account can only see the
  * calendars that were shared with it, so cal could never see a calendar an advisor had shared
  * with their own @annuitygator.com account (Google sharing is not transitive).
