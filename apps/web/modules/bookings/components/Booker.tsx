@@ -112,6 +112,7 @@ const BookerComponent = ({
   roundRobinHideOrgAndTeam,
   hideOrgTeamAvatar,
   showNoAvailabilityDialog,
+  twoDayViewDayCount,
 }: BookerProps & WrappedBookerProps): JSX.Element | null => {
   const searchParams = useCompatSearchParams();
   const isPlatformBookerEmbed = useIsPlatformBookerEmbed();
@@ -547,6 +548,7 @@ const BookerComponent = ({
           ) : (
             <TwoDayPicker
               slots={bookerSlots}
+              dayCount={twoDayViewDayCount}
               isLoading={schedule.isPending}
               isError={schedule.isError}
               onRetry={() => schedule.invalidate()}
