@@ -95,6 +95,8 @@ export type WrappedBookerPropsMain = {
   isBookingDryRun?: boolean;
   renderCaptcha?: boolean;
   confirmButtonDisabled?: boolean;
+  /** AIM two-day view: days to show, derived from the event's "Limit future bookings". */
+  twoDayViewDayCount?: number;
 };
 
 export type WrappedBookerPropsForPlatform = WrappedBookerPropsMain & {

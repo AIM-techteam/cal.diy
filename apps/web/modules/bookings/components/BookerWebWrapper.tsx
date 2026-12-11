@@ -13,10 +13,7 @@ import { useBookerLayout } from "@calcom/features/bookings/Booker/hooks/useBooke
 import { useBookerTime } from "@calcom/features/bookings/Booker/hooks/useBookerTime";
 import { useBookingForm } from "@calcom/features/bookings/Booker/hooks/useBookingForm";
 import { useInitializeBookerStore } from "@calcom/features/bookings/Booker/store";
-import {
-  isTwoDayViewEvent,
-  TWO_DAY_VIEW_LOOKAHEAD_DAYS,
-} from "@calcom/features/bookings/Booker/utils/twoDayView";
+import { getTwoDayViewLimits, isTwoDayViewEvent } from "@calcom/features/bookings/Booker/utils/twoDayView";
 import { useBrandColors } from "@calcom/features/bookings/Booker/utils/use-brand-colors";
 import type { getPublicEvent } from "@calcom/features/eventtypes/lib/getPublicEvent";
 import { DEFAULT_DARK_BRAND_COLOR, DEFAULT_LIGHT_BRAND_COLOR, WEBAPP_URL } from "@calcom/lib/constants";
@@ -149,10 +146,14 @@ const BookerWebWrapperComponent = (props: BookerWebWrapperAtomProps): JSX.Elemen
   // string would be read as browser-local midnight and shift the window when they differ.
   const { timezone: bookerTimezone } = useBookerTime();
   const twoDayWindowStart = dayjs().tz(bookerTimezone).startOf("day").toISOString();
+  const { dayCount: twoDayViewDayCount, lookaheadDays: twoDayLookaheadDays } = getTwoDayViewLimits(
+    event.data,
+    dayjs().tz(bookerTimezone).format("YYYY-MM-DD")
+  );
   const schedule = useScheduleForEvent({
     eventId: props.entity.eventTypeId ?? event.data?.id,
     username: props.username,
-    dayCount: isTwoDayView ? TWO_DAY_VIEW_LOOKAHEAD_DAYS : dayCount,
+    dayCount: isTwoDayView ? twoDayLookaheadDays : dayCount,
     eventSlug: props.eventSlug,
     month: props.month,
     duration: props.duration,
@@ -219,6 +220,7 @@ const BookerWebWrapperComponent = (props: BookerWebWrapperAtomProps): JSX.Elemen
   return (
     <BookerComponent
       {...props}
+      twoDayViewDayCount={isTwoDayView ? twoDayViewDayCount : undefined}
       onOverlayClickNoCalendar={() => {
         router.push("/apps/categories/calendar");
       }}

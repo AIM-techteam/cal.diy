@@ -3,7 +3,7 @@
 import dayjs from "@calcom/dayjs";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import { useBookerTime } from "@calcom/features/bookings/Booker/hooks/useBookerTime";
-import { getTwoDayViewDays } from "@calcom/features/bookings/Booker/utils/twoDayView";
+import { getTwoDayViewDays, TWO_DAY_VIEW_DAY_COUNT } from "@calcom/features/bookings/Booker/utils/twoDayView";
 import type { Slots } from "@calcom/features/calendars/lib/types";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import classNames from "@calcom/ui/classNames";
@@ -21,6 +21,8 @@ const tileClassName =
 
 type TwoDayPickerProps = {
   slots?: Slots;
+  /** How many days with availability to show, from the event's "Limit future bookings". */
+  dayCount?: number;
   isLoading: boolean;
   /** The slots request failed: show an error with a retry instead of "no availability". */
   isError?: boolean;
@@ -36,12 +38,14 @@ type TwoDayPickerProps = {
 };
 
 /**
- * The next two days the booker would show, as two tiles, with the selected day's times split
+ * The next days the booker would show (two by default, or as many as the event's future-booking
+ * limit allows), as tiles, with the selected day's times split
  * into Morning and Afternoon (and its out-of-office notice, if any). Empty days never show up,
  * and there is no way to switch to another layout or browse further days.
  */
 export const TwoDayPicker = ({
   slots,
+  dayCount = TWO_DAY_VIEW_DAY_COUNT,
   isLoading,
   isError = false,
   onRetry,
@@ -67,7 +71,7 @@ export const TwoDayPicker = ({
     triggerTestId: "two-day-change-timezone",
     selectTestId: "two-day-timezone-select",
   });
-  const days = useMemo(() => getTwoDayViewDays(slots), [slots]);
+  const days = useMemo(() => getTwoDayViewDays(slots, dayCount), [slots, dayCount]);
   const activeDay = days.find((day) => day.date === selectedDate) ?? days[0];
 
   // The booker only reaches the booking-form step once a date is selected, so keep the store
@@ -159,7 +163,12 @@ export const TwoDayPicker = ({
 
   return (
     <div className="w-full text-(--td-ink)" data-testid="two-day-picker">
-      <div className="mb-2 grid grid-cols-2 gap-[10px]" role="group">
+      <div
+        className={classNames(
+          "mb-2 grid grid-cols-2 gap-[10px]",
+          days.length > TWO_DAY_VIEW_DAY_COUNT && "sm:grid-cols-4"
+        )}
+        role="group">
         {days.map((day) => {
           const isSelected = day.date === activeDay.date;
           return (
