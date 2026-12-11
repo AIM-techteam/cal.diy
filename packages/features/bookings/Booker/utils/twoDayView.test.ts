@@ -7,6 +7,7 @@ import {
   isTwoDayViewEvent,
   TWO_DAY_VIEW_DAY_COUNT,
   TWO_DAY_VIEW_LOOKAHEAD_DAYS,
+  TWO_DAY_VIEW_MAX_DAY_COUNT,
   TWO_DAY_VIEW_MAX_LOOKAHEAD_DAYS,
 } from "./twoDayView";
 
@@ -52,7 +53,11 @@ describe("getTwoDayViewDays", () => {
   });
 
   it("keeps an out-of-office day that redirects to a colleague", () => {
-    const redirect = { time: "2026-11-03T15:00:00Z", away: true, toUser: { id: 2, username: "jane", displayName: "Jane" } };
+    const redirect = {
+      time: "2026-11-03T15:00:00Z",
+      away: true,
+      toUser: { id: 2, username: "jane", displayName: "Jane" },
+    };
     const days = getTwoDayViewDays({
       "2026-11-03": [redirect],
       "2026-11-04": [slot("2026-11-04T15:00:00Z")],
@@ -123,30 +128,40 @@ describe("getTwoDayViewLimits", () => {
     });
   });
 
-  it("shows as many days as a rolling limit allows", () => {
+  it("shows today plus the N days a rolling limit allows, like the slots server", () => {
     expect(
-      getTwoDayViewLimits({ periodType: PeriodType.ROLLING, periodDays: 4, periodCountCalendarDays: false }, today)
-    ).toEqual({ dayCount: 4, lookaheadDays: TWO_DAY_VIEW_LOOKAHEAD_DAYS });
+      getTwoDayViewLimits(
+        { periodType: PeriodType.ROLLING, periodDays: 4, periodCountCalendarDays: false },
+        today
+      )
+    ).toEqual({ dayCount: 5, lookaheadDays: TWO_DAY_VIEW_LOOKAHEAD_DAYS });
   });
 
   it("shows as many days as an always-N-days-available limit allows", () => {
-    expect(
-      getTwoDayViewLimits({ periodType: PeriodType.ROLLING_WINDOW, periodDays: 4 }, today)
-    ).toEqual({ dayCount: 4, lookaheadDays: TWO_DAY_VIEW_MAX_LOOKAHEAD_DAYS });
+    expect(getTwoDayViewLimits({ periodType: PeriodType.ROLLING_WINDOW, periodDays: 4 }, today)).toEqual({
+      dayCount: 4,
+      lookaheadDays: TWO_DAY_VIEW_MAX_LOOKAHEAD_DAYS,
+    });
   });
 
   it("widens the window for a long rolling limit, up to the maximum", () => {
     expect(
-      getTwoDayViewLimits({ periodType: PeriodType.ROLLING, periodDays: 40, periodCountCalendarDays: true }, today)
-        .lookaheadDays
+      getTwoDayViewLimits(
+        { periodType: PeriodType.ROLLING, periodDays: 40, periodCountCalendarDays: true },
+        today
+      ).lookaheadDays
     ).toBe(41);
     expect(
-      getTwoDayViewLimits({ periodType: PeriodType.ROLLING, periodDays: 40, periodCountCalendarDays: false }, today)
-        .lookaheadDays
+      getTwoDayViewLimits(
+        { periodType: PeriodType.ROLLING, periodDays: 40, periodCountCalendarDays: false },
+        today
+      ).lookaheadDays
     ).toBe(58);
     expect(
-      getTwoDayViewLimits({ periodType: PeriodType.ROLLING, periodDays: 60, periodCountCalendarDays: false }, today)
-        .lookaheadDays
+      getTwoDayViewLimits(
+        { periodType: PeriodType.ROLLING, periodDays: 60, periodCountCalendarDays: false },
+        today
+      ).lookaheadDays
     ).toBe(TWO_DAY_VIEW_MAX_LOOKAHEAD_DAYS);
   });
 
@@ -161,7 +176,7 @@ describe("getTwoDayViewLimits", () => {
       { periodType: PeriodType.RANGE, periodEndDate: new Date("2027-01-31T00:00:00Z") },
       today
     );
-    expect(limits.dayCount).toBe(Number.POSITIVE_INFINITY);
+    expect(limits.dayCount).toBe(TWO_DAY_VIEW_MAX_DAY_COUNT);
     expect(limits.lookaheadDays).toBe(52);
   });
 
@@ -172,7 +187,17 @@ describe("getTwoDayViewLimits", () => {
     ).toBe(TWO_DAY_VIEW_MAX_LOOKAHEAD_DAYS);
   });
 
-  it("feeds getTwoDayViewDays: four business days show four tiles", () => {
+  it("never shows more than the maximum number of days", () => {
+    expect(TWO_DAY_VIEW_MAX_DAY_COUNT).toBe(8);
+    expect(getTwoDayViewLimits({ periodType: PeriodType.ROLLING, periodDays: 30 }, today).dayCount).toBe(
+      TWO_DAY_VIEW_MAX_DAY_COUNT
+    );
+    expect(
+      getTwoDayViewLimits({ periodType: PeriodType.ROLLING_WINDOW, periodDays: 20 }, today).dayCount
+    ).toBe(TWO_DAY_VIEW_MAX_DAY_COUNT);
+  });
+
+  it("feeds getTwoDayViewDays: four business days show every bookable day through the fourth", () => {
     const { dayCount } = getTwoDayViewLimits(
       { periodType: PeriodType.ROLLING, periodDays: 4, periodCountCalendarDays: false },
       today
@@ -187,6 +212,12 @@ describe("getTwoDayViewLimits", () => {
       },
       dayCount
     );
-    expect(days.map((day) => day.date)).toEqual(["2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"]);
+    expect(days.map((day) => day.date)).toEqual([
+      "2026-12-11",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+    ]);
   });
 });
