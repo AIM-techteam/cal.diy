@@ -76,7 +76,12 @@ async function getAccessToken(): Promise<string> {
 /** Builds the MIME message with nodemailer (attachments, ICS, HTML) and hands it to the Gmail API. */
 export async function sendViaGmailApi(payload: Record<string, unknown>): Promise<{ id?: string }> {
   const { createTransport } = await import("nodemailer");
-  const composed = await createTransport({ streamTransport: true, buffer: true }).sendMail(payload);
+  // Replies always go to the support mailbox. cal sets Reply-To to the booking's attendees on
+  // organizer emails, so an advisor hitting Reply wrote to the lead (prospect) directly; ops asked
+  // for every reply to land in support (#tech-support 2026-12-14). Only cal users receive these
+  // emails (keepOnlyCalUserRecipients), so support is the right inbox for all of them.
+  const withSupportReplyTo = { ...payload, replyTo: process.env.AIM_GMAIL_SENDER };
+  const composed = await createTransport({ streamTransport: true, buffer: true }).sendMail(withSupportReplyTo);
   const raw = base64Url(composed.message as Buffer);
 
   const sender = encodeURIComponent(process.env.AIM_GMAIL_SENDER as string);
