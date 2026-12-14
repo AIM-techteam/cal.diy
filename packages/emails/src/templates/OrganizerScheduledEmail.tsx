@@ -46,7 +46,10 @@ export const OrganizerScheduledEmail = (
       t={t}
       subject={t(subject)}
       title={t(title)}
-      includeAppsStatus
+      // AIM: no "Apps Status" block (Google Calendar ✅, Zoom ✅...) in the advisor's booking
+      // emails. It is integration diagnostics, not something advisors act on, and it exposed the
+      // cal.diy plumbing in an Annuity Gator email. Upstream passed `includeAppsStatus` here.
+      includeAppsStatus={false}
       timeFormat={timeFormat}
       isOrganizer
       subtitle={
