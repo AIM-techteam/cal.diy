@@ -25,6 +25,7 @@ export default class OrganizerCancelledEmail extends OrganizerScheduledEmail {
       })}`,
       html: await this.getHtml(this.calEvent, this.calEvent.organizer, this.reassigned),
       text: this.getTextBody("event_request_cancelled"),
+      ...this.getAimAdvisorOverrides("cancelled"),
     };
   }
 

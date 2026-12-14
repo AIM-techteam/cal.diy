@@ -32,6 +32,7 @@ export default class OrganizerRescheduledEmail extends OrganizerScheduledEmail {
         this.teamMember
       ),
       text: this.getTextBody("event_has_been_rescheduled"),
+      ...this.getAimAdvisorOverrides("rescheduled"),
     };
   }
 

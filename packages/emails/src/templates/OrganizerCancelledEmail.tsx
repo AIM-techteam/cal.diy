@@ -20,6 +20,7 @@ export const OrganizerCancelledEmail = (props: React.ComponentProps<typeof Organ
       subject={subject}
       callToAction={null}
       reassigned={props.reassigned}
+      aimVariant="cancelled"
       {...props}
     />
   );

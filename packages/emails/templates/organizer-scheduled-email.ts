@@ -1,12 +1,19 @@
 import type { TFunction } from "i18next";
 import { default as cloneDeep } from "lodash/cloneDeep";
 
-import { getRichDescription } from "@calcom/lib/CalEventParser";
+import { getCancelLink, getRescheduleLink, getRichDescription } from "@calcom/lib/CalEventParser";
 import { EMAIL_FROM_NAME } from "@calcom/lib/constants";
 import { getReplyToHeader } from "@calcom/lib/getReplyToHeader";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
 
+import {
+  type AimAdvisorEmailVariant,
+  getAimAdvisorEmailDetails,
+  getAimAdvisorEmailKind,
+  getAimAdvisorEmailSubject,
+  getAimAdvisorEmailText,
+} from "../lib/aimAdvisorEmail";
 import generateIcsFile from "../lib/generateIcsFile";
 import { GenerateIcsRole } from "../lib/generateIcsFile";
 import renderEmail from "../src/renderEmail";
@@ -64,6 +71,34 @@ export default class OrganizerScheduledEmail extends BaseEmail {
         this.reassigned
       ),
       text: this.getTextBody(),
+      ...this.getAimAdvisorOverrides("scheduled"),
+    };
+  }
+
+  /**
+   * AIM: subject and plain-text body of the advisor email on the AIM event types, matching the HTML
+   * from AimAdvisorBookingEmail (same conditions as OrganizerScheduledEmail.tsx). Empty object when
+   * cal's stock email applies, so callers can spread it over their own payload.
+   */
+  protected getAimAdvisorOverrides(variant: AimAdvisorEmailVariant): { subject?: string; text?: string } {
+    const kind = getAimAdvisorEmailKind(this.calEvent);
+    if (!kind || this.newSeat || this.reassigned || this.teamMember) return {};
+
+    const advisorTimeZone = this.calEvent.organizer.timeZone;
+    const details = getAimAdvisorEmailDetails(this.calEvent, kind, advisorTimeZone);
+    const organizer = this.calEvent.organizer;
+    const manageLinks =
+      variant === "cancelled"
+        ? {}
+        : {
+            reschedule: this.calEvent.disableRescheduling
+              ? ""
+              : getRescheduleLink({ calEvent: this.calEvent, attendee: organizer }),
+            cancel: this.calEvent.disableCancelling ? "" : getCancelLink(this.calEvent, organizer),
+          };
+    return {
+      subject: getAimAdvisorEmailSubject(this.calEvent, details, variant, advisorTimeZone),
+      text: getAimAdvisorEmailText(details, variant, manageLinks),
     };
   }
 
