@@ -5,8 +5,19 @@ import Row from "./Row";
 
 const CommentIE = ({ html = "" }) => <RawHtml html={`<!--[if mso | IE]>${html}<![endif]-->`} />;
 
+/**
+ * AIM: logo row at the bottom of every booking/account email.
+ * Upstream drew the Cal.diy wordmark (/emails/logo.png, 89x19) linked to the app. Our emails go out
+ * as Annuity Gator, so it now shows the dark-ink AG logo (the same asset the app uses on light
+ * surfaces, apps/web/public/aim/annuitygator-logo.png, 499x86) linked to annuitygator.com.
+ * Email bodies are always white, so the light-ink variant is never needed here.
+ * Rendered at 139x24 to keep the 499:86 aspect ratio.
+ */
+const EMAIL_LOGO_WIDTH = 139;
+const EMAIL_LOGO_HEIGHT = 24;
+
 const EmailBodyLogo = () => {
-  const image = `${WEBAPP_URL}/emails/logo.png`;
+  const image = `${WEBAPP_URL}/aim/annuitygator-logo.png`;
 
   return (
     <>
@@ -45,22 +56,22 @@ const EmailBodyLogo = () => {
                     wordBreak: "break-word",
                   }}>
                   <Row border="0" style={{ borderCollapse: "collapse", borderSpacing: "0px" }}>
-                    <td style={{ width: "89px" }}>
-                      <a href={WEBAPP_URL} target="_blank" rel="noreferrer">
+                    <td style={{ width: `${EMAIL_LOGO_WIDTH}px` }}>
+                      <a href="https://annuitygator.com" target="_blank" rel="noreferrer">
                         <img
-                          height="19"
+                          height={EMAIL_LOGO_HEIGHT}
                           src={image}
                           style={{
                             border: "0",
                             display: "block",
                             outline: "none",
                             textDecoration: "none",
-                            height: "19px",
+                            height: `${EMAIL_LOGO_HEIGHT}px`,
                             width: "100%",
                             fontSize: "13px",
                           }}
-                          width="89"
-                          alt=""
+                          width={EMAIL_LOGO_WIDTH}
+                          alt="Annuity Gator"
                         />
                       </a>
                     </td>
