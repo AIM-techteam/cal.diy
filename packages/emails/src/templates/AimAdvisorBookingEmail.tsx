@@ -7,6 +7,8 @@ import {
   getAimAdvisorEmailDetails,
   getAimAdvisorEmailSubject,
   getAimAdvisorEmailTitle,
+  getAimChangedByLabel,
+  getAimWhenLabel,
 } from "../../lib/aimAdvisorEmail";
 import { BaseEmailHtml } from "../components/BaseEmailHtml";
 import { Info } from "../components/Info";
@@ -33,18 +35,21 @@ export const AimAdvisorBookingEmail = (props: {
   const isCancelled = variant === "cancelled";
 
   const yourTime = kind === "follow-up" ? `${details.advisorWhen} · ${details.lengthLabel}` : details.advisorWhen;
-  const when = details.leadWhen
-    ? `Your time: ${yourTime}\nLead's time: ${details.leadWhen}`
-    : `Your time: ${yourTime}`;
+  const whenLines = [`Your time: ${yourTime}`];
+  if (details.leadWhen) whenLines.push(`Lead's time: ${details.leadWhen}`);
+  if (variant === "rescheduled" && details.previousWhen) whenLines.push(`Was: ${details.previousWhen}`);
 
+  // A canceled call is no longer joinable, but the advisor may still phone the lead: phone stays,
+  // video link goes, and the phone keeps the first-appointment wording.
+  const phoneFirst = kind === "first" || isCancelled;
   const phoneRow = (
     <Info
-      label={kind === "first" ? "Best number to call your lead:" : "Lead's phone (backup):"}
+      label={phoneFirst ? "Best number to call your lead:" : "Lead's phone (backup):"}
       description={details.phone}
       withSpacer
     />
   );
-  const videoRow = (
+  const videoRow = isCancelled ? null : (
     <Info
       label={kind === "first" ? "Zoom/Google Meet link (if needed):" : "Join the meeting:"}
       description={details.videoUrl ? <a href={details.videoUrl}>{details.videoUrl}</a> : ""}
@@ -66,23 +71,23 @@ export const AimAdvisorBookingEmail = (props: {
           </>
         )
       }>
-      {details.reason && <Info label="Reason:" description={details.reason} withSpacer />}
-      <Info label="When:" description={when} withSpacer lineThrough={isCancelled} />
-      {!isCancelled && kind === "first" && (
+      {variant !== "scheduled" && (
+        <Info label={getAimChangedByLabel(variant)} description={details.changedBy} withSpacer />
+      )}
+      {isCancelled && <Info label="Reason:" description={details.reason} withSpacer />}
+      <Info label={getAimWhenLabel(variant)} description={whenLines.join("\n")} withSpacer />
+      {phoneFirst ? (
         <>
           {phoneRow}
           {videoRow}
         </>
-      )}
-      {!isCancelled && kind === "follow-up" && (
+      ) : (
         <>
           {videoRow}
           {phoneRow}
         </>
       )}
-      {!isCancelled && (
-        <Info label="Lead's biggest retirement challenge:" description={details.retirementChallenge} withSpacer />
-      )}
+      <Info label="Lead's biggest retirement challenge:" description={details.retirementChallenge} withSpacer />
       {isCancelled && <SupportLine />}
     </BaseEmailHtml>
   );

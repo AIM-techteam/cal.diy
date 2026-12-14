@@ -104,8 +104,44 @@ describe("subject and text", () => {
       /^New follow-up booked: Jane Lead,/
     );
     expect(getAimAdvisorEmailSubject(event, details, "cancelled", "America/Chicago")).toMatch(
-      /^Meeting cancelled: Jane Lead,/
+      /^Meeting canceled: Jane Lead,/
     );
+  });
+
+  it("says 'now' on reschedules", () => {
+    const event = buildEvent();
+    const details = getAimAdvisorEmailDetails(event, "first", "America/Chicago");
+    expect(getAimAdvisorEmailSubject(event, details, "rescheduled", "America/Chicago")).toBe(
+      "Meeting rescheduled: Jane Lead, now Tuesday, December 15 at 9:30 AM"
+    );
+  });
+
+  it("reschedule shows who, the new time and the old one, without a reason", () => {
+    const event = buildEvent({
+      rescheduledBy: "jane@example.com",
+      aimPreviousStartTime: "2026-12-14T15:00:00Z",
+      cancellationReason: "$RCH$Traveling",
+    });
+    const text = getAimAdvisorEmailText(getAimAdvisorEmailDetails(event, "first", "America/Chicago"), "rescheduled", {});
+    expect(text).toContain("Rescheduled by: Jane Lead");
+    expect(text).toContain("New time:");
+    expect(text).toContain("Was: Monday, December 14, 9:00 AM (Central Standard Time)");
+    expect(text).not.toContain("Traveling");
+  });
+
+  it("cancellation shows who, why, when it was, and keeps the phone but not the video link", () => {
+    const event = buildEvent({ aimCancelledBy: "someone@else.com", cancellationReason: "Not interested" });
+    const text = getAimAdvisorEmailText(getAimAdvisorEmailDetails(event, "first", "America/Chicago"), "cancelled", {
+      reschedule: "https://r",
+    });
+    expect(text).toContain("Meeting canceled");
+    expect(text).toContain("Canceled by: someone@else.com");
+    expect(text).toContain("Reason: Not interested");
+    expect(text).toContain("Was scheduled for:");
+    expect(text).toContain("Best number to call your lead: (555) 123-4567");
+    expect(text).toContain("Running out of money");
+    expect(text).not.toContain("meet.google.com");
+    expect(text).not.toContain("Reschedule:");
   });
 
   it("puts the phone first on first appointments and the link first on follow-ups", () => {
