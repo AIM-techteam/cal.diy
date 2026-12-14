@@ -224,6 +224,11 @@ export interface CalendarEvent {
   delegationCredentialId?: string | null;
   customReplyToEmail?: string | null;
   rescheduledBy?: string;
+  // AIM: only read by the advisor emails (packages/emails/lib/aimAdvisorEmail.ts).
+  // Start of the booking before a reschedule, so the email can show "Was: ...".
+  aimPreviousStartTime?: string | null;
+  // Email of whoever cancelled (handleCancelBooking's `cancelledBy`), for "Canceled by: ...".
+  aimCancelledBy?: string | null;
   organizationId?: number | null;
   hasOrganizerChanged?: boolean;
   assignmentReason?: {

@@ -115,6 +115,7 @@ export class BookingEmailSmsHandler {
       rescheduleReason,
       additionalNotes,
       additionalInformation,
+      originalRescheduledBooking,
     } = data;
 
     const { sendRescheduledEmailsAndSMS } = await import("@calcom/emails/email-manager");
@@ -124,6 +125,10 @@ export class BookingEmailSmsHandler {
         additionalInformation,
         additionalNotes,
         cancellationReason: `$RCH$${rescheduleReason || ""}`,
+        // AIM: the advisor's rescheduled email shows the old time ("Was: ...").
+        aimPreviousStartTime: originalRescheduledBooking?.startTime
+          ? dayjs(originalRescheduledBooking.startTime).utc().format()
+          : null,
       },
       metadata
     );

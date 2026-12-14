@@ -13,6 +13,9 @@ import type { CalendarEvent } from "@calcom/types/Calendar";
  *   is by phone; the Zoom/Meet link is a fallback; the lead's retirement challenge is shown.
  * - follow-up (`follow-up`): the video link goes first, the phone is the backup, and the length
  *   shows because follow-ups offer 15 min to 2 hr.
+ * Rescheduled and canceled versions follow Mariana's copy (same page, 2026-12-14): who changed it,
+ * the new time with the old one ("Was"), and on a cancellation the time it "Was scheduled for" plus
+ * the phone and challenge so the advisor can still call the lead. US spelling "canceled".
  * Every other event type (staff, the Zoom reviewer) keeps cal's stock email.
  *
  * Kept free of React so the subject and plain-text body (built in the sender classes) and the
@@ -99,9 +102,21 @@ export type AimAdvisorEmailDetails = {
   phone: string;
   videoUrl: string;
   retirementChallenge: string;
-  /** Reschedule/cancel reason typed by whoever changed the booking, without cal's $RCH$ flag. */
+  /** Cancellation reason typed by whoever canceled. Not shown on reschedules (not in the copy). */
   reason: string;
+  /** Name (or email when unknown) of whoever rescheduled or canceled; empty when cal did not say. */
+  changedBy: string;
+  /** Old start in the advisor's zone on a reschedule; empty when cal did not pass it. */
+  previousWhen: string;
 };
+
+/** Resolves an email to the organizer's or an attendee's name, so the advisor reads a name. */
+function nameForEmail(calEvent: CalendarEvent, email: string | null | undefined): string {
+  if (!email) return "";
+  const people = [calEvent.organizer, ...calEvent.attendees];
+  const match = people.find((person) => person.email?.toLowerCase() === email.toLowerCase());
+  return match?.name || email;
+}
 
 export function getAimAdvisorEmailDetails(
   calEvent: CalendarEvent,
@@ -124,17 +139,33 @@ export function getAimAdvisorEmailDetails(
     videoUrl: getVideoCallUrlFromCalEvent(calEvent),
     retirementChallenge: kind === "first" ? responseText(calEvent, RETIREMENT_CHALLENGE_FIELD) : "",
     reason: (calEvent.cancellationReason || "").replace("$RCH$", "").trim(),
+    changedBy: nameForEmail(calEvent, calEvent.aimCancelledBy || calEvent.rescheduledBy),
+    previousWhen: calEvent.aimPreviousStartTime ? formatWhen(calEvent.aimPreviousStartTime, advisorTimeZone) : "",
   };
 }
 
 export function getAimAdvisorEmailTitle(kind: AimAdvisorEmailKind, variant: AimAdvisorEmailVariant): string {
-  const noun = kind === "first" ? "meeting" : "follow-up meeting";
   if (variant === "rescheduled") return kind === "first" ? "Meeting rescheduled" : "Follow-up rescheduled";
-  if (variant === "cancelled") return kind === "first" ? "Meeting cancelled" : "Follow-up cancelled";
-  return `New ${noun} booked`;
+  if (variant === "cancelled") return kind === "first" ? "Meeting canceled" : "Follow-up canceled";
+  return kind === "first" ? "New meeting booked" : "New follow-up meeting booked";
 }
 
-/** "New meeting booked: Jane Doe, Monday, December 15 at 10:30 AM" (advisor's time zone). */
+/** Label of the "by" line: "Rescheduled by:" / "Canceled by:". */
+export function getAimChangedByLabel(variant: AimAdvisorEmailVariant): string {
+  return variant === "cancelled" ? "Canceled by:" : "Rescheduled by:";
+}
+
+/** Label of the time block: "When:" / "New time:" / "Was scheduled for:". */
+export function getAimWhenLabel(variant: AimAdvisorEmailVariant): string {
+  if (variant === "rescheduled") return "New time:";
+  if (variant === "cancelled") return "Was scheduled for:";
+  return "When:";
+}
+
+/**
+ * "New meeting booked: Jane Doe, Monday, December 15 at 10:30 AM" (advisor's time zone);
+ * reschedules read "..., now Monday, ...".
+ */
 export function getAimAdvisorEmailSubject(
   calEvent: CalendarEvent,
   details: AimAdvisorEmailDetails,
@@ -149,7 +180,7 @@ export function getAimAdvisorEmailSubject(
         ? "New meeting booked"
         : "New follow-up booked"
       : getAimAdvisorEmailTitle(details.kind, variant);
-  return `${prefix}: ${lead}, ${when}`;
+  return `${prefix}: ${lead}, ${variant === "rescheduled" ? "now " : ""}${when}`;
 }
 
 /** Plain-text part of the email: same content and order as the HTML. */
@@ -158,37 +189,48 @@ export function getAimAdvisorEmailText(
   variant: AimAdvisorEmailVariant,
   manageLinks: { reschedule?: string; cancel?: string }
 ): string {
+  const isCancelled = variant === "cancelled";
   const lines: string[] = [getAimAdvisorEmailTitle(details.kind, variant), ""];
   lines.push(`${details.meetingName} with ${details.leadName}`, "");
-  if (details.reason) lines.push(`Reason: ${details.reason}`, "");
 
-  lines.push("When:");
+  if (variant !== "scheduled" && details.changedBy) lines.push(`${getAimChangedByLabel(variant)} ${details.changedBy}`);
+  if (isCancelled && details.reason) lines.push(`Reason: ${details.reason}`);
+  if (variant !== "scheduled" && (details.changedBy || (isCancelled && details.reason))) lines.push("");
+
+  lines.push(getAimWhenLabel(variant));
   lines.push(
     details.kind === "follow-up"
       ? `Your time: ${details.advisorWhen} · ${details.lengthLabel}`
       : `Your time: ${details.advisorWhen}`
   );
   if (details.leadWhen) lines.push(`Lead's time: ${details.leadWhen}`);
+  if (variant === "rescheduled" && details.previousWhen) lines.push(`Was: ${details.previousWhen}`);
   lines.push("");
 
-  if (variant !== "cancelled") {
-    if (details.kind === "first") {
-      if (details.phone) lines.push(`Best number to call your lead: ${details.phone}`);
-      if (details.videoUrl) lines.push(`Zoom/Google Meet link (if needed): ${details.videoUrl}`);
-    } else {
-      if (details.videoUrl) lines.push(`Join the meeting: ${details.videoUrl}`);
-      if (details.phone) lines.push(`Lead's phone (backup): ${details.phone}`);
-    }
-    if (details.retirementChallenge) {
-      lines.push("", "Lead's biggest retirement challenge:", details.retirementChallenge);
-    }
+  const phoneLine = details.phone
+    ? details.kind === "first" || isCancelled
+      ? `Best number to call your lead: ${details.phone}`
+      : `Lead's phone (backup): ${details.phone}`
+    : "";
+  const videoLine =
+    details.videoUrl && !isCancelled
+      ? details.kind === "first"
+        ? `Zoom/Google Meet link (if needed): ${details.videoUrl}`
+        : `Join the meeting: ${details.videoUrl}`
+      : "";
+  const contactLines = details.kind === "first" || isCancelled ? [phoneLine, videoLine] : [videoLine, phoneLine];
+  lines.push(...contactLines.filter(Boolean));
+
+  if (details.retirementChallenge) {
+    lines.push("", "Lead's biggest retirement challenge:", details.retirementChallenge);
+  }
+  lines.push("");
+
+  if (!isCancelled && (manageLinks.reschedule || manageLinks.cancel)) {
+    lines.push("Need to make a change?");
+    if (manageLinks.reschedule) lines.push(`Reschedule: ${manageLinks.reschedule}`);
+    if (manageLinks.cancel) lines.push(`Cancel: ${manageLinks.cancel}`);
     lines.push("");
-    if (manageLinks.reschedule || manageLinks.cancel) {
-      lines.push("Need to make a change?");
-      if (manageLinks.reschedule) lines.push(`Reschedule: ${manageLinks.reschedule}`);
-      if (manageLinks.cancel) lines.push(`Cancel: ${manageLinks.cancel}`);
-      lines.push("");
-    }
   }
 
   lines.push(`Questions? Reply to this email or reach us at ${AIM_SUPPORT_EMAIL}`);

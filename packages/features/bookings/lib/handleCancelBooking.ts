@@ -494,7 +494,8 @@ async function handler(input: CancelBookingInput, dependencies?: Dependencies) {
     // TODO: if emails fail try to requeue them
     if (!platformClientId || (platformClientId && arePlatformEmailsEnabled))
       await sendCancelledEmailsAndSMS(
-        evt,
+        // AIM: the advisor's cancelled email shows who cancelled ("Canceled by: ...").
+        { ...evt, aimCancelledBy: cancelledBy ?? null },
         { eventName: bookingToDelete?.eventType?.eventName },
         bookingToDelete?.eventType?.metadata as EventTypeMetadata
       );
