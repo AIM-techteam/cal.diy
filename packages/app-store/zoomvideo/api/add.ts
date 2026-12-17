@@ -1,13 +1,13 @@
 import type { NextApiRequest } from "next";
 import { stringify } from "node:querystring";
 
+import { WEBAPP_URL_FOR_OAUTH } from "@calcom/lib/constants";
 import { defaultHandler } from "@calcom/lib/server/defaultHandler";
 import { defaultResponder } from "@calcom/lib/server/defaultResponder";
 import prisma from "@calcom/prisma";
 
 import { encodeOAuthState } from "../../_utils/oauth/encodeOAuthState";
 import { getZoomAppKeys } from "../lib";
-import { aimZoomRedirectUri } from "../lib/aimZoomRedirectUri";
 
 async function handler(req: NextApiRequest) {
   // Get user
@@ -26,8 +26,7 @@ async function handler(req: NextApiRequest) {
   const params = {
     response_type: "code",
     client_id,
-    // AIM: the URI registered in the Zoom app, which is still on the old host (aimZoomRedirectUri).
-    redirect_uri: aimZoomRedirectUri(),
+    redirect_uri: `${WEBAPP_URL_FOR_OAUTH}/api/integrations/zoomvideo/callback`,
     state,
   };
   const query = stringify(params);
