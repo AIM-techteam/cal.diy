@@ -10,7 +10,7 @@ import { markdownToSafeHTML } from "@calcom/lib/markdownToSafeHTML";
 import type { RouterOutputs } from "@calcom/trpc/react";
 import { useBookingFormStyle } from "@calcom/web/modules/form-builder/components/BookingFormStyleContext";
 import { FormBuilderField } from "@calcom/web/modules/form-builder/components/FormBuilderField";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 import { z } from "zod";
 
@@ -56,6 +56,39 @@ export const BookingFields = ({
 
   // Track last synced value to avoid redundant updates
   const lastSyncedPhoneRef = useRef<string | null>(null);
+
+  // AIM: one phone box instead of two. Advisors who take the first call by phone have
+  // "Attendee phone number" as their only location, and the AIM event types also ask
+  // "Best Phone Number To Reach You At" (`phone`), so the lead was asked for the same
+  // number twice (Mariana/Carlos Garcia, #tech-support 2026-12-23). When that is the case
+  // the location input is not rendered and its value is filled from the visible phone
+  // field, the same way cal already hides `smsReminderNumber` below. The booking still
+  // carries location {value:"phone", optionValue:<number>}, so the calendar event, emails
+  // and LDS (attendee phone, then responses.phone) see exactly what they saw before.
+  // Events with any other location (or several) keep the stock behaviour.
+  const mirroredPhoneFieldName = useMemo(() => {
+    const onlyAttendeePhone =
+      locations.length === 1 && locations[0]?.type === DefaultEventLocationTypeEnum.Phone;
+    if (!onlyAttendeePhone) return null;
+    const visiblePhoneFields = fields.filter(
+      (f) =>
+        f.type === "phone" &&
+        !f.hidden &&
+        f.name !== SystemField.Enum.location &&
+        f.name !== SystemField.Enum.smsReminderNumber
+    );
+    // Prefer the AIM field by name; otherwise the first visible phone field.
+    return (visiblePhoneFields.find((f) => f.name === "phone") ?? visiblePhoneFields[0])?.name ?? null;
+  }, [fields, locations]);
+  const mirroredPhone = watch(mirroredPhoneFieldName ? `responses.${mirroredPhoneFieldName}` : "responses.__aimNone");
+  useEffect(() => {
+    if (!mirroredPhoneFieldName) return;
+    setValue(
+      `responses.${SystemField.Enum.location}`,
+      { value: DefaultEventLocationTypeEnum.Phone, optionValue: String(mirroredPhone ?? "") },
+      { shouldDirty: false, shouldValidate: false }
+    );
+  }, [mirroredPhoneFieldName, mirroredPhone, setValue]);
 
   // Event-driven sync function
   const syncPhoneFields = (locationValue: unknown) => {
@@ -211,6 +244,10 @@ export const BookingFields = ({
         }
 
         if (field.name === SystemField.Enum.location) {
+          // AIM: filled from the visible phone field (see mirroredPhoneFieldName above).
+          if (mirroredPhoneFieldName) {
+            return null;
+          }
           readOnly = false;
         }
 
