@@ -47,6 +47,24 @@ const CopyEventLinkAction = ({ calLink }: { calLink: string }): JSX.Element => {
   );
 };
 
+// Appointment setters impersonate an advisor and need to see, from the event type list, whether
+// that advisor is free or already in a meeting. Before this link the Troubleshooter (busy calendar
+// events laid over the event's availability) was only reachable through Availability > schedule >
+// Troubleshooter. eventTypeId preselects this event type, so the view opens on the right schedule.
+// Under impersonation the session user is the advisor, so the view shows the advisor's calendar.
+const TroubleshooterLinkAction = ({ eventTypeId }: { eventTypeId: number }): JSX.Element => {
+  const { t } = useLocale();
+
+  return (
+    <Link
+      href={`/availability/troubleshoot?eventTypeId=${eventTypeId}`}
+      className="mt-2 font-medium text-emphasis text-sm underline-offset-2 hover:underline"
+      data-testid={`event-type-troubleshooter-${eventTypeId}`}>
+      {t("troubleshooter")}
+    </Link>
+  );
+};
+
 const EventTypeListItemBase = ({ type, group, readOnly, calLink }: EventTypeListItemProps): JSX.Element => {
   const { t } = useLocale();
   const { resolvedTheme, forcedTheme } = useGetTheme();
@@ -118,7 +136,12 @@ const EventTypeListItemBase = ({ type, group, readOnly, calLink }: EventTypeList
             />
           </Link>
         )}
-        {calLink && !isManagedEventType && <CopyEventLinkAction calLink={calLink} />}
+        {!isManagedEventType && (
+          <div className="flex flex-wrap items-center gap-x-4">
+            {calLink && <CopyEventLinkAction calLink={calLink} />}
+            <TroubleshooterLinkAction eventTypeId={type.id} />
+          </div>
+        )}
       </div>
     </div>
   );
