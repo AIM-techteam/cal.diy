@@ -74,4 +74,17 @@ describe("EventTypeListItem", () => {
     render(<EventTypeListItem type={baseType} group={group} readOnly={false} />);
     expect(screen.queryByRole("button", { name: "copy_link" })).toBeNull();
   });
+
+  it("links to the Troubleshooter with this event type preselected", () => {
+    render(<EventTypeListItem type={baseType} group={group} readOnly={false} calLink={link} />);
+    const troubleshooter = screen.getByRole("link", { name: "troubleshooter" });
+    expect(troubleshooter.getAttribute("href")).toBe(
+      `/availability/troubleshoot?eventTypeId=${baseType.id}`
+    );
+  });
+
+  it("shows the Troubleshooter link even when there is no booking link to copy", () => {
+    render(<EventTypeListItem type={baseType} group={group} readOnly={false} />);
+    expect(screen.getByRole("link", { name: "troubleshooter" })).toBeTruthy();
+  });
 });
