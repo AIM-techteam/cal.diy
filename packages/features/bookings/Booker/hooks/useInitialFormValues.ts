@@ -132,9 +132,14 @@ export function useInitialFormValues({
           };
         }
 
+        // AIM: never prefill from the signed-in session. Advisors, setters and ops open booking
+        // pages while signed in, saw their own name/email in the form and booked leads under it
+        // (Mariana, #tech-support 2026-12-23). Only the URL (?name=&email=) or the booking being
+        // rescheduled may prefill; otherwise the form starts empty. `email`/`name`/`username`
+        // (the session user) are deliberately unused here.
         return {
-          email: rescheduledEmail || (parsedQuery["email"] ? parsedQuery["email"] : (email ?? "")),
-          name: rescheduledName || (parsedQuery["name"] ? parsedQuery["name"] : (name ?? username ?? "")),
+          email: rescheduledEmail || (parsedQuery["email"] ? parsedQuery["email"] : ""),
+          name: rescheduledName || (parsedQuery["name"] ? parsedQuery["name"] : ""),
         };
       })();
 
