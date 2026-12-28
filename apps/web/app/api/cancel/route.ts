@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getServerSession } from "@calcom/features/auth/lib/getServerSession";
+import { resolveBookingActorEmail } from "@calcom/features/bookings/lib/aimBookingActor";
 import handleCancelBooking from "@calcom/features/bookings/lib/handleCancelBooking";
 import { checkRateLimitAndThrowError } from "@calcom/lib/checkRateLimitAndThrowError";
 import getIP from "@calcom/lib/getIP";
@@ -49,8 +50,11 @@ async function handler(req: NextRequest) {
   // Strip integer id to ensure lookup is always by uid
   const { id: _id, ...safeBookingData } = bookingData;
 
+  // AIM: an admin impersonating an advisor is recorded as themselves, not as the advisor.
+  const cancelledBy = await resolveBookingActorEmail(session?.user, safeBookingData.cancelledBy);
+
   const result = await handleCancelBooking({
-    bookingData: safeBookingData,
+    bookingData: { ...safeBookingData, cancelledBy },
     userId: session?.user?.id || -1,
   });
 
