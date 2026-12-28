@@ -1,3 +1,4 @@
+import { resolveBookingActorEmail } from "@calcom/features/bookings/lib/aimBookingActor";
 import { MembershipRole } from "@calcom/prisma/enums";
 import authedProcedure from "../../../procedures/authedProcedure";
 import { createTeamPbacProcedure } from "../../../procedures/pbacProcedures";
@@ -36,6 +37,7 @@ export const bookingsRouter = router({
       ctx,
       input,
       source: "WEBAPP",
+      actorEmail: await resolveBookingActorEmail(ctx.session?.user, ctx.user.email),
     });
   }),
 
@@ -103,6 +105,7 @@ export const bookingsRouter = router({
     return reportBookingHandler({
       ctx,
       input,
+      actorEmail: await resolveBookingActorEmail(ctx.session?.user, ctx.user.email),
     });
   }),
   reportWrongAssignment: authedProcedure

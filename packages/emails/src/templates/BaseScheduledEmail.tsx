@@ -1,4 +1,5 @@
 import dayjs from "@calcom/dayjs";
+import { getPublicActorLabel } from "@calcom/lib/aimPublicActor";
 import { formatPrice } from "@calcom/lib/currencyConversions";
 import { TimeFormat } from "@calcom/lib/timeFormat";
 import type { CalendarEvent, Person } from "@calcom/types/Calendar";
@@ -59,6 +60,12 @@ export const BaseScheduledEmail = (
       (person) => person.email === rescheduledBy
     );
     rescheduledBy = personWhoRescheduled?.name;
+  } else if (!props.isOrganizer) {
+    // AIM: leads never read a staff member's email here (see aimPublicActor.ts).
+    rescheduledBy = getPublicActorLabel(rescheduledBy, [
+      props.calEvent.organizer.email,
+      ...props.calEvent.attendees.map((attendee) => attendee.email),
+    ]);
   }
 
   return (

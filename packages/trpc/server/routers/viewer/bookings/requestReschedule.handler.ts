@@ -42,9 +42,16 @@ type RequestRescheduleOptions = {
   };
   input: TRequestRescheduleInputSchema;
   source: ActionSource;
+  /** AIM: who to record as the actor; the admin when impersonating. Defaults to the session user. */
+  actorEmail?: string;
 };
 const log = logger.getSubLogger({ prefix: ["requestRescheduleHandler"] });
-export const requestRescheduleHandler = async ({ ctx, input, source }: RequestRescheduleOptions) => {
+export const requestRescheduleHandler = async ({
+  ctx,
+  input,
+  source,
+  actorEmail = ctx.user.email,
+}: RequestRescheduleOptions) => {
   const { user } = ctx;
   const { bookingUid, rescheduleReason: cancellationReason } = input;
   log.debug("Started", safeStringify({ bookingUid }));
@@ -82,7 +89,7 @@ export const requestRescheduleHandler = async ({ ctx, input, source }: RequestRe
     status: BookingStatus.CANCELLED,
     rescheduled: true,
     cancellationReason,
-    cancelledBy: user.email,
+    cancelledBy: actorEmail,
   });
 
   // delete scheduled jobs of previous booking
@@ -243,7 +250,7 @@ export const requestRescheduleHandler = async ({ ctx, input, source }: RequestRe
     ...(bookingToReschedule.smsReminderNumber && {
       smsReminderNumber: bookingToReschedule.smsReminderNumber,
     }),
-    cancelledBy: user.email,
+    cancelledBy: actorEmail,
     eventTypeId: bookingToReschedule.eventTypeId,
     length: bookingToReschedule.eventType?.length ?? null,
     iCalSequence: builder.calendarEvent.iCalSequence,

@@ -1,5 +1,6 @@
 import process from "node:process";
 import { getServerSession } from "@calcom/features/auth/lib/getServerSession";
+import { resolveBookingActorEmail } from "@calcom/features/bookings/lib/aimBookingActor";
 import { getRegularBookingService } from "@calcom/features/bookings/di/RegularBookingService.container";
 import { BotDetectionService } from "@calcom/features/bot-detection";
 import { EventTypeRepository } from "@calcom/features/eventtypes/repositories/eventTypeRepository";
@@ -45,6 +46,12 @@ async function handler(req: NextApiRequest & { userId?: number; traceContext: Tr
     ...req.body,
     creationSource: CreationSource.WEBAPP,
   };
+
+  // AIM: an admin impersonating an advisor is recorded as themselves, not as the advisor. Only on
+  // reschedules: `rescheduledBy` has no meaning on a new booking.
+  if (req.body.rescheduleUid) {
+    req.body.rescheduledBy = await resolveBookingActorEmail(session?.user, req.body.rescheduledBy);
+  }
 
   const regularBookingService = getRegularBookingService();
   const booking = await regularBookingService.createBooking({

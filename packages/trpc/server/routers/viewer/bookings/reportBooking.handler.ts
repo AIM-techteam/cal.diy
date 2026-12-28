@@ -17,11 +17,13 @@ type ReportBookingOptions = {
     user: NonNullable<TrpcSessionUser>;
   };
   input: TReportBookingInputSchema;
+  /** AIM: who to record as the actor; the admin when impersonating. Defaults to the session user. */
+  actorEmail?: string;
 };
 
 const log = logger.getSubLogger({ prefix: ["reportBookingHandler"] });
 
-export const reportBookingHandler = async ({ ctx, input }: ReportBookingOptions) => {
+export const reportBookingHandler = async ({ ctx, input, actorEmail = ctx.user.email }: ReportBookingOptions) => {
   const { user } = ctx;
   const { bookingUid, reason, description } = input;
 
@@ -85,7 +87,7 @@ export const reportBookingHandler = async ({ ctx, input }: ReportBookingOptions)
       await handleCancelBooking({
         bookingData: {
           uid: booking.uid,
-          cancelledBy: user.email,
+          cancelledBy: actorEmail,
           skipCancellationReasonValidation: true,
           ...(booking.recurringEventId ? { cancelSubsequentBookings: true } : {}),
           ...(seatReferenceUid ? { seatReferenceUid } : {}),

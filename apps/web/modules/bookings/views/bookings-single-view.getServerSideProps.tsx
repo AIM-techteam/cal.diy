@@ -5,6 +5,7 @@ import { BookingRepository } from "@calcom/features/bookings/repositories/Bookin
 import { getDefaultEvent } from "@calcom/features/eventtypes/lib/defaultEvents";
 import { getBrandingForEventType } from "@calcom/features/profile/lib/getBranding";
 import { shouldHideBrandingForEvent } from "@calcom/features/profile/lib/hideBranding";
+import { getPublicActorLabel } from "@calcom/lib/aimPublicActor";
 import { parseRecurringEvent } from "@calcom/lib/isRecurringEvent";
 import { markdownToSafeHTML } from "@calcom/lib/markdownToSafeHTML";
 import { maybeGetBookingUidFromSeat } from "@calcom/lib/server/maybeGetBookingUidFromSeat";
@@ -239,6 +240,26 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       ? { ...previousBooking, rescheduledBy: bookingInfo.user?.name }
       : previousBooking;
 
+  // AIM: the lead reads "Annuity Gator Support" when staff canceled or rescheduled; the host and admins
+  // (also while impersonating) read the real email. Done here, not in the view, so the email is not
+  // in the page's JSON either.
+  const canSeeStaffEmails =
+    isLoggedInUserHost || session?.user?.role === "ADMIN" || !!session?.user?.impersonatedBy?.id;
+  const publicEmails = [
+    bookingInfo.user?.email,
+    ...bookingInfo.attendees.map((attendee) => attendee.email),
+  ];
+  if (!canSeeStaffEmails) {
+    bookingInfo.cancelledBy = getPublicActorLabel(bookingInfo.cancelledBy, publicEmails);
+  }
+  const visiblePreviousBooking =
+    sanitizedPreviousBooking && !canSeeStaffEmails && sanitizedPreviousBooking === previousBooking
+      ? {
+          ...sanitizedPreviousBooking,
+          rescheduledBy: getPublicActorLabel(sanitizedPreviousBooking.rescheduledBy, publicEmails),
+        }
+      : sanitizedPreviousBooking;
+
   const isPlatformBooking = eventType.users[0]?.isPlatformManaged || eventType.team?.createdByOAuthClientId;
 
   return {
@@ -258,7 +279,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       recurringBookings: await getRecurringBookings(bookingInfo.recurringEventId),
       dynamicEventName: bookingInfo?.eventType?.eventName || "",
       bookingInfo,
-      previousBooking: sanitizedPreviousBooking,
+      previousBooking: visiblePreviousBooking,
       paymentStatus: payment,
       ...(tz && { tz }),
       userTimeFormat,
